@@ -48,8 +48,9 @@
       DEFAULT_CENTER.zoom
     );
 
-    L.tileLayer("https://{s}.basemaps.cartocdn.com/rastertiles/voyager/{z}/{x}/{y}{r}.png", {
-      attribution: '&copy; <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a> &copy; CARTO',
+    // OpenStreetMap estándar: no requiere API key ni registro
+    L.tileLayer("https://tile.openstreetmap.org/{z}/{x}/{y}.png", {
+      attribution: '&copy; <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a>',
       maxZoom: 19,
     }).addTo(map);
 
@@ -112,8 +113,7 @@
       allStores = stores;
     } catch (err) {
       console.warn("Usando respaldo local:", err);
-      const res = await fetch("data/locales-demo.json");
-      const demo = await res.json();
+      const demo = Array.isArray(window.ACVI_DEMO_LOCALES) ? window.ACVI_DEMO_LOCALES : [];
       allStores = normalizeStores(demo);
       setSyncState("demo", "Modo Demo local");
     }
