@@ -12,7 +12,6 @@
   --accent-soft: #ecfdf5;
   --warning: #f59e0b;
   --warning-soft: #fffbeb;
-  --danger: #ef4444;
   --shadow-sm: 0 1px 3px rgba(15, 23, 42, 0.08);
   --shadow-md: 0 10px 25px rgba(15, 23, 42, 0.12);
   --radius: 14px;
@@ -63,7 +62,7 @@ body {
   background: linear-gradient(135deg, var(--primary), #0ea5e9);
   display: grid;
   place-items: center;
-  font-size: 22px;
+  font-size: 20px;
   box-shadow: var(--shadow-sm);
 }
 
@@ -110,7 +109,7 @@ body {
 .topbar-actions {
   display: flex;
   align-items: center;
-  gap: 12px;
+  gap: 10px;
   flex-wrap: wrap;
 }
 
@@ -149,48 +148,20 @@ body {
   background: var(--warning);
 }
 
-.wallet-card {
-  display: flex;
+.btn-acvi-link {
+  display: inline-flex;
   align-items: center;
-  gap: 10px;
-  padding: 6px 8px 6px 14px;
+  padding: 8px 14px;
+  border-radius: 999px;
   background: #0f172a;
   color: #ffffff;
-  border-radius: 999px;
-  box-shadow: var(--shadow-sm);
-}
-
-.wallet-numbers {
-  display: flex;
-  flex-direction: column;
-  line-height: 1.15;
-}
-
-.wallet-pasitos {
-  font-family: "Plus Jakarta Sans", sans-serif;
-  font-weight: 800;
-  font-size: 0.9rem;
-  color: #34d399;
-}
-
-.wallet-pasos {
-  font-size: 0.7rem;
-  color: #cbd5e1;
-}
-
-.btn-steps {
-  border: none;
-  border-radius: 999px;
-  background: var(--primary);
-  color: #fff;
-  font-weight: 700;
-  font-size: 0.75rem;
-  padding: 7px 12px;
-  cursor: pointer;
+  font-size: 0.78rem;
+  font-weight: 600;
+  text-decoration: none;
   transition: background 0.15s ease;
 }
 
-.btn-steps:hover {
+.btn-acvi-link:hover {
   background: var(--primary-dark);
 }
 
@@ -332,7 +303,7 @@ body {
   background: var(--surface);
 }
 
-.conversion-hint {
+.location-hint {
   font-weight: 600;
   color: var(--primary-dark);
 }
@@ -401,38 +372,13 @@ body {
   color: var(--text-muted);
 }
 
-.store-reward-box {
-  display: flex;
-  justify-content: space-between;
-  align-items: center;
-  gap: 8px;
+.store-benefit-box {
   padding: 9px 11px;
   border-radius: 10px;
-  background: var(--surface-alt);
-}
-
-.store-reward-text {
+  background: var(--accent-soft);
+  color: #065f46;
   font-size: 0.82rem;
   font-weight: 600;
-  color: var(--text);
-}
-
-.store-steps-badge {
-  white-space: nowrap;
-  font-size: 0.75rem;
-  font-weight: 700;
-  padding: 4px 9px;
-  border-radius: 8px;
-}
-
-.store-steps-badge.can-redeem {
-  background: var(--accent-soft);
-  color: #047857;
-}
-
-.store-steps-badge.need-more {
-  background: var(--warning-soft);
-  color: #b45309;
 }
 
 .map-panel {
@@ -533,14 +479,14 @@ body {
 
 .modal-meta {
   display: flex;
-  flex-wrap: wrap;
-  gap: 8px;
-  margin: 10px 0 14px;
-  font-size: 0.82rem;
+  flex-direction: column;
+  gap: 5px;
+  margin: 12px 0 14px;
+  font-size: 0.84rem;
   color: var(--text-muted);
 }
 
-.modal-reward-panel {
+.modal-benefit-panel {
   padding: 14px;
   border-radius: 12px;
   background: var(--primary-soft);
@@ -548,82 +494,54 @@ body {
   margin-bottom: 14px;
 }
 
-.modal-reward-panel h4 {
+.modal-benefit-panel h4 {
   margin: 0 0 4px;
-  font-size: 0.85rem;
+  font-size: 0.82rem;
   color: var(--primary-dark);
+  text-transform: uppercase;
+  letter-spacing: 0.03em;
 }
 
-.modal-reward-panel p {
+.modal-benefit-panel p {
   margin: 0;
   font-size: 1rem;
   font-weight: 700;
+}
+
+.modal-conditions {
+  margin-top: 8px;
+  font-size: 0.82rem;
+  color: var(--text-muted);
 }
 
 .modal-links {
   display: flex;
   flex-wrap: wrap;
   gap: 8px;
-  margin-bottom: 16px;
 }
 
 .modal-link-btn {
   display: inline-flex;
   align-items: center;
   gap: 5px;
-  padding: 6px 11px;
-  border-radius: 8px;
+  padding: 8px 12px;
+  border-radius: 10px;
   border: 1px solid var(--border);
   text-decoration: none;
-  font-size: 0.8rem;
+  font-size: 0.82rem;
   font-weight: 600;
   color: var(--text);
+  background: var(--surface);
+}
+
+.modal-link-btn.primary {
+  background: var(--primary);
+  border-color: var(--primary);
+  color: #ffffff;
 }
 
 .modal-link-btn:hover {
-  background: var(--surface-alt);
-}
-
-.btn-redeem {
-  width: 100%;
-  border: none;
-  border-radius: 12px;
-  padding: 12px 16px;
-  font-size: 0.95rem;
-  font-weight: 700;
-  background: var(--accent);
-  color: #ffffff;
-  cursor: pointer;
-}
-
-.btn-redeem:disabled {
-  background: #cbd5e1;
-  color: #475569;
-  cursor: not-allowed;
-}
-
-.redeem-ticket {
-  margin-top: 14px;
-  padding: 14px;
-  border-radius: 12px;
-  background: var(--accent-soft);
-  border: 1px dashed var(--accent);
-  text-align: center;
-}
-
-.redeem-code {
-  font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
-  font-size: 1.35rem;
-  font-weight: 800;
-  letter-spacing: 0.08em;
-  color: #065f46;
-  margin: 6px 0;
-}
-
-.redeem-timer {
-  font-size: 0.82rem;
-  font-weight: 700;
-  color: #047857;
+  opacity: 0.92;
 }
 
 .empty-state {

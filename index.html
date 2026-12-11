@@ -3,8 +3,8 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>ACVI Pasos — Beneficios en locales de Rosario</title>
-  <meta name="description" content="Caminá, sumá pasos y canjeá beneficios en locales adheridos con convenio ACVI." />
+  <title>ACVI Locales — Mapa de convenios y beneficios</title>
+  <meta name="description" content="Mapa de locales adheridos con convenio y beneficios para la comunidad de ACVI." />
 
   <!-- Tipografía -->
   <link rel="preconnect" href="https://fonts.googleapis.com" />
@@ -24,14 +24,14 @@
 <body>
   <header class="topbar">
     <div class="brand">
-      <div class="brand-logo" aria-hidden="true">👟</div>
+      <div class="brand-logo" aria-hidden="true">📍</div>
       <div class="brand-text">
         <div class="brand-title-row">
-          <h1>ACVI Pasos</h1>
+          <h1>ACVI Locales</h1>
           <span class="badge-proto">PROTOTIPO</span>
         </div>
         <p class="brand-subtitle">
-          Red de beneficios · <a href="https://linktr.ee/somosacvi" target="_blank" rel="noopener">ACVI</a>
+          Mapa de convenios · <a href="https://linktr.ee/somosacvi" target="_blank" rel="noopener">ACVI</a>
         </p>
       </div>
     </div>
@@ -42,15 +42,9 @@
         <span id="sync-label">Conectando...</span>
       </div>
 
-      <div class="wallet-card" aria-label="Tu saldo de pasos">
-        <div class="wallet-numbers">
-          <span id="wallet-pasitos" class="wallet-pasitos">18 pasitos</span>
-          <span id="wallet-pasos" class="wallet-pasos">18.500 pasos</span>
-        </div>
-        <button id="btn-add-steps" class="btn-steps" type="button" title="Simular caminata (+2.000 pasos)">
-          +2.000 pasos
-        </button>
-      </div>
+      <a class="btn-acvi-link" href="https://linktr.ee/somosacvi" target="_blank" rel="noopener">
+        Sumar mi local / Info ACVI
+      </a>
     </div>
   </header>
 
@@ -72,7 +66,6 @@
     <div class="controls-right">
       <select id="sort-select" aria-label="Ordenar locales">
         <option value="distance">Más cercanos</option>
-        <option value="steps-asc">Menos pasos</option>
         <option value="name">Nombre (A-Z)</option>
       </select>
 
@@ -90,7 +83,7 @@
     <aside id="list-panel" class="list-panel" aria-label="Listado de locales">
       <div class="list-header">
         <span id="results-count">Cargando locales...</span>
-        <span class="conversion-hint">1.000 pasos = 1 pasito</span>
+        <span class="location-hint" id="location-hint">Distancias desde Centro</span>
       </div>
       <div id="stores-list" class="stores-list"></div>
     </aside>
@@ -106,7 +99,7 @@
     <button id="mob-btn-list" class="mob-btn" type="button">📋 Lista</button>
   </nav>
 
-  <!-- Modal de detalle y canje -->
+  <!-- Modal de detalle del local -->
   <div id="store-modal" class="modal-backdrop hidden" role="dialog" aria-modal="true" aria-labelledby="modal-title">
     <div class="modal-card">
       <button id="modal-close" class="modal-close" type="button" aria-label="Cerrar">✕</button>

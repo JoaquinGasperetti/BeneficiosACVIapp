@@ -1,8 +1,6 @@
 (() => {
   const CFG = window.ACVI_CONFIG || {};
-  const PASOS_POR_PASITO = CFG.PASOS_POR_PASITO || 1000;
   const DEFAULT_CENTER = CFG.DEFAULT_CENTER || { lat: -32.9468, lng: -60.6393, zoom: 14 };
-  const STORAGE_KEY_STEPS = "acvi_pasos_balance_v1";
 
   const CATEGORY_STYLE = {
     "Gastronomía": { color: "#ea580c", icon: "☕" },
@@ -16,24 +14,20 @@
   let selectedCategory = "all";
   let selectedStoreId = null;
   let userCoords = { lat: DEFAULT_CENTER.lat, lng: DEFAULT_CENTER.lng, isRealGps: false };
-  let pasosBalance = loadStepsBalance();
   let map = null;
   let markersLayer = null;
   let userMarker = null;
-  let activeTimerId = null;
 
   // DOM
   const syncStatusEl = document.getElementById("sync-status");
   const syncLabelEl = document.getElementById("sync-label");
-  const walletPasitosEl = document.getElementById("wallet-pasitos");
-  const walletPasosEl = document.getElementById("wallet-pasos");
-  const btnAddSteps = document.getElementById("btn-add-steps");
   const searchInput = document.getElementById("search-input");
   const categoryChipsEl = document.getElementById("category-chips");
   const sortSelect = document.getElementById("sort-select");
   const btnLocate = document.getElementById("btn-locate");
   const btnRefresh = document.getElementById("btn-refresh");
   const resultsCountEl = document.getElementById("results-count");
+  const locationHintEl = document.getElementById("location-hint");
   const storesListEl = document.getElementById("stores-list");
   const storeModalEl = document.getElementById("store-modal");
   const modalBodyEl = document.getElementById("modal-body");
@@ -44,30 +38,8 @@
 
   function init() {
     initMap();
-    renderWallet();
     bindEvents();
     loadStores();
-  }
-
-  function loadStepsBalance() {
-    const saved = localStorage.getItem(STORAGE_KEY_STEPS);
-    if (saved !== null && !Number.isNaN(Number(saved))) {
-      return Math.max(0, parseInt(saved, 10));
-    }
-    return 18500; // Saldo inicial de prueba para el prototipo
-  }
-
-  function saveStepsBalance(val) {
-    pasosBalance = Math.max(0, val);
-    localStorage.setItem(STORAGE_KEY_STEPS, String(pasosBalance));
-    renderWallet();
-    renderList();
-  }
-
-  function renderWallet() {
-    const pasitos = Math.floor(pasosBalance / PASOS_POR_PASITO);
-    walletPasitosEl.textContent = `${pasitos.toLocaleString("es-AR")} ${pasitos === 1 ? "pasito" : "pasitos"}`;
-    walletPasosEl.textContent = `${pasosBalance.toLocaleString("es-AR")} pasos`;
   }
 
   function initMap() {
@@ -85,10 +57,6 @@
   }
 
   function bindEvents() {
-    btnAddSteps.addEventListener("click", () => {
-      saveStepsBalance(pasosBalance + 2000);
-    });
-
     searchInput.addEventListener("input", () => applyFiltersAndRender());
     sortSelect.addEventListener("change", () => applyFiltersAndRender());
     btnRefresh.addEventListener("click", () => loadStores());
@@ -200,11 +168,11 @@
         lat: parseFloat(item.lat),
         lng: parseFloat(item.lng),
         horario: String(item.horario || "Consultar horario"),
-        beneficio_principal: String(item.beneficio_principal || "Beneficio ACVI"),
-        pasos_requeridos: parseInt(item.pasos_requeridos, 10) || 1000,
-        codigo_canje: String(item.codigo_canje || "ACVI-CANJE"),
+        beneficio_acvi: String(item.beneficio_acvi || "Beneficio ACVI"),
+        condiciones: String(item.condiciones || ""),
         instagram: String(item.instagram || ""),
         whatsapp: String(item.whatsapp || ""),
+        web: String(item.web || ""),
         notas: String(item.notas || ""),
       }))
       .filter((item) => !Number.isNaN(item.lat) && !Number.isNaN(item.lng));
@@ -264,14 +232,12 @@
           store.nombre.toLowerCase().includes(q) ||
           store.barrio.toLowerCase().includes(q) ||
           store.direccion.toLowerCase().includes(q) ||
-          store.beneficio_principal.toLowerCase().includes(q);
+          store.beneficio_acvi.toLowerCase().includes(q);
         return matchCat && matchQuery;
       });
 
     if (sortBy === "distance") {
       filteredStores.sort((a, b) => a.distanceMeters - b.distanceMeters);
-    } else if (sortBy === "steps-asc") {
-      filteredStores.sort((a, b) => a.pasos_requeridos - b.pasos_requeridos);
     } else if (sortBy === "name") {
       filteredStores.sort((a, b) => a.nombre.localeCompare(b.nombre, "es"));
     }
@@ -281,7 +247,8 @@
   }
 
   function renderList() {
-    resultsCountEl.textContent = `${filteredStores.length} ${filteredStores.length === 1 ? "local disponible" : "locales disponibles"}`;
+    resultsCountEl.textContent = `${filteredStores.length} ${filteredStores.length === 1 ? "local con convenio" : "locales con convenio"}`;
+    locationHintEl.textContent = userCoords.isRealGps ? "Desde tu ubicación" : "Desde Centro";
 
     if (filteredStores.length === 0) {
       storesListEl.innerHTML = `<div class="empty-state">No hay locales que coincidan con tu búsqueda.</div>`;
@@ -290,8 +257,6 @@
 
     storesListEl.innerHTML = "";
     filteredStores.forEach((store) => {
-      const canRedeem = pasosBalance >= store.pasos_requeridos;
-      const pasitosReq = Math.ceil(store.pasos_requeridos / PASOS_POR_PASITO);
       const card = document.createElement("article");
       card.className = `store-card ${selectedStoreId === store.id ? "selected" : ""}`;
       card.innerHTML = `
@@ -301,11 +266,8 @@
         </div>
         <h3 class="store-name">${escapeHtml(store.nombre)}</h3>
         <p class="store-address">${escapeHtml(store.direccion)} · ${escapeHtml(store.barrio)}</p>
-        <div class="store-reward-box">
-          <span class="store-reward-text">🎁 ${escapeHtml(store.beneficio_principal)}</span>
-          <span class="store-steps-badge ${canRedeem ? "can-redeem" : "need-more"}">
-            ${pasitosReq} pasitos
-          </span>
+        <div class="store-benefit-box">
+          🤝 ${escapeHtml(store.beneficio_acvi)}
         </div>
       `;
 
@@ -334,12 +296,11 @@
       });
 
       const marker = L.marker([store.lat, store.lng], { icon: divIcon });
-      const pasitosReq = Math.ceil(store.pasos_requeridos / PASOS_POR_PASITO);
       marker.bindPopup(`
         <div class="popup-content">
           <h3>${escapeHtml(store.nombre)}</h3>
-          <p>${escapeHtml(store.beneficio_principal)} · <strong>${pasitosReq} pasitos</strong></p>
-          <button class="popup-btn" type="button" data-open-id="${escapeHtml(store.id)}">Ver detalle y canjear</button>
+          <p>${escapeHtml(store.beneficio_acvi)}</p>
+          <button class="popup-btn" type="button" data-open-id="${escapeHtml(store.id)}">Ver info del local</button>
         </div>
       `);
 
@@ -397,16 +358,9 @@
   }
 
   function openStoreModal(store) {
-    if (activeTimerId) {
-      clearInterval(activeTimerId);
-      activeTimerId = null;
-    }
-
-    const canRedeem = pasosBalance >= store.pasos_requeridos;
-    const pasitosReq = Math.ceil(store.pasos_requeridos / PASOS_POR_PASITO);
-    const missingPasos = Math.max(0, store.pasos_requeridos - pasosBalance);
     const gmapsUrl = `https://www.google.com/maps/dir/?api=1&destination=${store.lat},${store.lng}`;
     const igHandle = store.instagram.replace(/^@/, "");
+    const safeWeb = store.web && /^https?:\/\//i.test(store.web) ? store.web : "";
 
     modalBodyEl.innerHTML = `
       <span class="store-cat">${escapeHtml(store.categoria)}</span>
@@ -418,102 +372,24 @@
         <span>🕒 ${escapeHtml(store.horario)}</span>
       </div>
 
-      <div class="modal-reward-panel">
+      <div class="modal-benefit-panel">
         <h4>Beneficio con convenio ACVI</h4>
-        <p>${escapeHtml(store.beneficio_principal)}</p>
-        <div style="margin-top:6px;font-size:0.82rem;color:var(--text-muted);">
-          Requiere <strong>${store.pasos_requeridos.toLocaleString("es-AR")} pasos</strong> (${pasitosReq} pasitos)
-        </div>
+        <p>${escapeHtml(store.beneficio_acvi)}</p>
+        ${store.condiciones ? `<div class="modal-conditions">📋 ${escapeHtml(store.condiciones)}</div>` : ""}
       </div>
 
       <div class="modal-links">
-        <a class="modal-link-btn" href="${gmapsUrl}" target="_blank" rel="noopener">🗺️ Cómo llegar</a>
+        <a class="modal-link-btn primary" href="${gmapsUrl}" target="_blank" rel="noopener">🗺️ Cómo llegar</a>
         ${igHandle ? `<a class="modal-link-btn" href="https://instagram.com/${encodeURIComponent(igHandle)}" target="_blank" rel="noopener">📸 ${escapeHtml(store.instagram)}</a>` : ""}
         ${store.whatsapp ? `<a class="modal-link-btn" href="https://wa.me/${encodeURIComponent(store.whatsapp.replace(/\D/g, ""))}" target="_blank" rel="noopener">💬 WhatsApp</a>` : ""}
+        ${safeWeb ? `<a class="modal-link-btn" href="${escapeHtml(safeWeb)}" target="_blank" rel="noopener">🌐 Web</a>` : ""}
       </div>
-
-      <button id="btn-do-redeem" class="btn-redeem" type="button" ${canRedeem ? "" : "disabled"}>
-        ${
-          canRedeem
-            ? `Canjear por ${pasitosReq} pasitos`
-            : `Te faltan ${missingPasos.toLocaleString("es-AR")} pasos`
-        }
-      </button>
-
-      <div id="redeem-result"></div>
     `;
-
-    const redeemBtn = document.getElementById("btn-do-redeem");
-    if (redeemBtn && canRedeem) {
-      redeemBtn.addEventListener("click", () => handleRedeem(store, redeemBtn));
-    }
 
     storeModalEl.classList.remove("hidden");
   }
 
-  async function handleRedeem(store, btn) {
-    btn.disabled = true;
-    btn.textContent = "Generando código...";
-
-    saveStepsBalance(pasosBalance - store.pasos_requeridos);
-
-    const randomSuffix = Math.floor(1000 + Math.random() * 9000);
-    const voucherCode = `${store.codigo_canje}-${randomSuffix}`;
-
-    if (CFG.APPS_SCRIPT_URL && CFG.APPS_SCRIPT_URL.trim()) {
-      try {
-        await fetch(CFG.APPS_SCRIPT_URL.trim(), {
-          method: "POST",
-          mode: "no-cors",
-          headers: { "Content-Type": "application/json" },
-          body: JSON.stringify({
-            local_id: store.id,
-            local_nombre: store.nombre,
-            premio: store.beneficio_principal,
-            pasos_canjeados: store.pasos_requeridos,
-            codigo_canje: voucherCode,
-            usuario_alias: "Usuario Web Prototipo",
-          }),
-        });
-      } catch (e) {
-        console.warn("No se pudo registrar el canje remoto:", e);
-      }
-    }
-
-    btn.style.display = "none";
-    const resultEl = document.getElementById("redeem-result");
-    let remaining = CFG.REDEEM_TIMER_SECONDS || 600;
-
-    const updateTicket = () => {
-      const mins = String(Math.floor(remaining / 60)).padStart(2, "0");
-      const secs = String(remaining % 60).padStart(2, "0");
-      resultEl.innerHTML = `
-        <div class="redeem-ticket">
-          <div style="font-size:0.82rem;font-weight:600;">Mostrá este código en caja</div>
-          <div class="redeem-code">${escapeHtml(voucherCode)}</div>
-          <div class="redeem-timer">Válido por ${mins}:${secs}</div>
-        </div>
-      `;
-    };
-
-    updateTicket();
-    activeTimerId = setInterval(() => {
-      remaining -= 1;
-      if (remaining <= 0) {
-        clearInterval(activeTimerId);
-        activeTimerId = null;
-        resultEl.innerHTML = `<div class="redeem-ticket">⏱️ El tiempo del cupón expiró.</div>`;
-        return;
-      }
-      updateTicket();
-    }, 1000);
-  }
-
   function closeModal() {
-    if (activeTimerId) {
-      clearInterval(activeTimerId);
-      activeTimerId = null;
-    }
     storeModalEl.classList.add("hidden");
   }
 

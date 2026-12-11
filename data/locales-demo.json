@@ -10,11 +10,11 @@
     "lat": -32.9455,
     "lng": -60.6428,
     "horario": "Lun a Sáb 08:00 - 20:00",
-    "beneficio_principal": "1 Café espresso o cortado gratis",
-    "pasos_requeridos": 15000,
-    "codigo_canje": "ACVI-CAFE-01",
+    "beneficio_acvi": "15% de descuento en cafetería",
+    "condiciones": "Válido presentando carnet o mencionando ser miembro de ACVI",
     "instagram": "@cafedelcentro.ros",
     "whatsapp": "5493410000001",
+    "web": "https://linktr.ee/somosacvi",
     "notas": "[DEMO] Datos locales de respaldo"
   },
   {
@@ -28,11 +28,11 @@
     "lat": -32.9462,
     "lng": -60.6352,
     "horario": "Mié a Dom 18:00 - 01:00",
-    "beneficio_principal": "2x1 en pintas o gaseosa sin cargo",
-    "pasos_requeridos": 25000,
-    "codigo_canje": "ACVI-FICHA-02",
+    "beneficio_acvi": "2x1 en pintas o 15% off en consumiciones",
+    "condiciones": "Válido de miércoles a viernes para miembros de ACVI",
     "instagram": "@fichabar.ros",
     "whatsapp": "5493410000002",
+    "web": "",
     "notas": "[DEMO] Datos locales de respaldo"
   },
   {
@@ -46,11 +46,11 @@
     "lat": -32.9491,
     "lng": -60.6510,
     "horario": "Lun a Vie 09:00 - 19:00",
-    "beneficio_principal": "1 Pase diario (Day Pass) gratuito",
-    "pasos_requeridos": 40000,
-    "codigo_canje": "ACVI-COWORK-03",
+    "beneficio_acvi": "20% de descuento en pases diarios y salas",
+    "condiciones": "Presentando credencial o inscripción vigente en ACVI",
     "instagram": "@pixelcowork.ros",
     "whatsapp": "5493410000003",
+    "web": "",
     "notas": "[DEMO] Datos locales de respaldo"
   },
   {
@@ -64,11 +64,11 @@
     "lat": -32.9518,
     "lng": -60.6495,
     "horario": "Lun a Sáb 10:00 - 19:30",
-    "beneficio_principal": "20% de descuento en juegos de mesa",
-    "pasos_requeridos": 20000,
-    "codigo_canje": "ACVI-LUDUS-04",
+    "beneficio_acvi": "20% de descuento en juegos de mesa y cómics",
+    "condiciones": "Abonando en efectivo o transferencia, mencionando ACVI",
     "instagram": "@luduslibros",
     "whatsapp": "5493410000004",
+    "web": "",
     "notas": "[DEMO] Datos locales de respaldo"
   }
 ]
