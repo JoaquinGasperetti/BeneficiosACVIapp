@@ -2,7 +2,7 @@
 <html lang="es-AR">
 <head>
   <meta charset="UTF-8" />
-  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
   <title>ACVI Locales — Mapa de convenios y beneficios</title>
   <meta name="description" content="Mapa de locales adheridos con convenio y beneficios para la comunidad de ACVI." />
 
@@ -43,39 +43,42 @@
       </div>
 
       <a class="btn-acvi-link" href="https://linktr.ee/somosacvi" target="_blank" rel="noopener">
-        Sumar mi local / Info ACVI
+        <span class="hide-mobile">Sumar mi local / Info ACVI</span>
+        <span class="show-mobile">ACVI ↗</span>
       </a>
     </div>
   </header>
 
   <section class="controls-bar" aria-label="Filtros y búsqueda">
-    <div class="search-wrap">
-      <span class="search-icon" aria-hidden="true">🔍</span>
-      <input
-        id="search-input"
-        type="search"
-        placeholder="Buscar local, barrio o beneficio..."
-        autocomplete="off"
-      />
+    <div class="controls-top-row">
+      <div class="search-wrap">
+        <span class="search-icon" aria-hidden="true">🔍</span>
+        <input
+          id="search-input"
+          type="search"
+          placeholder="Buscar local, barrio o beneficio..."
+          autocomplete="off"
+        />
+      </div>
+
+      <div class="controls-right">
+        <select id="sort-select" aria-label="Ordenar locales">
+          <option value="distance">Más cercanos</option>
+          <option value="name">Nombre (A-Z)</option>
+        </select>
+
+        <button id="btn-locate" class="btn-secondary" type="button" title="Centrar en mi ubicación">
+          📍 <span class="hide-mobile">Cerca mío</span>
+        </button>
+
+        <button id="btn-refresh" class="btn-icon" type="button" title="Actualizar desde Google Sheets" aria-label="Actualizar locales">
+          🔄
+        </button>
+      </div>
     </div>
 
     <div id="category-chips" class="chips-scroll" role="tablist" aria-label="Categorías">
       <button class="chip active" data-category="all" type="button">Todos</button>
-    </div>
-
-    <div class="controls-right">
-      <select id="sort-select" aria-label="Ordenar locales">
-        <option value="distance">Más cercanos</option>
-        <option value="name">Nombre (A-Z)</option>
-      </select>
-
-      <button id="btn-locate" class="btn-secondary" type="button" title="Centrar en mi ubicación">
-        📍 Cerca mío
-      </button>
-
-      <button id="btn-refresh" class="btn-icon" type="button" title="Actualizar desde Google Sheets" aria-label="Actualizar locales">
-        🔄
-      </button>
     </div>
   </section>
 
@@ -99,9 +102,10 @@
     <button id="mob-btn-list" class="mob-btn" type="button">📋 Lista</button>
   </nav>
 
-  <!-- Modal de detalle del local -->
+  <!-- Modal / Bottom-sheet de detalle del local -->
   <div id="store-modal" class="modal-backdrop hidden" role="dialog" aria-modal="true" aria-labelledby="modal-title">
     <div class="modal-card">
+      <div class="modal-grabber" aria-hidden="true"></div>
       <button id="modal-close" class="modal-close" type="button" aria-label="Cerrar">✕</button>
       <div id="modal-body"></div>
     </div>

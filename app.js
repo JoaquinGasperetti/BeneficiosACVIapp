@@ -372,7 +372,7 @@
       alert("Tu navegador no soporta geolocalización.");
       return;
     }
-    btnLocate.textContent = "Ubicando...";
+    btnLocate.innerHTML = '⏳ <span class="hide-mobile">Ubicando...</span>';
     navigator.geolocation.getCurrentPosition(
       (pos) => {
         userCoords = {
@@ -392,11 +392,11 @@
           .addTo(map);
 
         map.flyTo([userCoords.lat, userCoords.lng], 15);
-        btnLocate.textContent = "📍 Cerca mío";
+        btnLocate.innerHTML = '📍 <span class="hide-mobile">Cerca mío</span>';
         applyFiltersAndRender();
       },
       () => {
-        btnLocate.textContent = "📍 Cerca mío";
+        btnLocate.innerHTML = '📍 <span class="hide-mobile">Cerca mío</span>';
         alert("No pudimos obtener tu ubicación. Mostramos distancias desde el centro de Rosario.");
       },
       { enableHighAccuracy: true, timeout: 8000 }
