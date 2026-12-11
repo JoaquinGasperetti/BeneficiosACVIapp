@@ -1,0 +1,126 @@
+<!DOCTYPE html>
+<html lang="es-AR">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>ACVI Pasos — Beneficios en locales de Rosario</title>
+  <meta name="description" content="Caminá, sumá pasos y canjeá beneficios en locales adheridos con convenio ACVI." />
+
+  <!-- Tipografía -->
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Plus+Jakarta+Sans:wght@600;700;800&display=swap" rel="stylesheet" />
+
+  <!-- Leaflet CSS -->
+  <link
+    rel="stylesheet"
+    href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css"
+    integrity="sha256-p4NxAoJBhIIN+hmNHrzRCf9tD/miZyoHS5obTRR9BMY="
+    crossorigin=""
+  />
+
+  <link rel="stylesheet" href="styles.css" />
+</head>
+<body>
+  <header class="topbar">
+    <div class="brand">
+      <div class="brand-logo" aria-hidden="true">👟</div>
+      <div class="brand-text">
+        <div class="brand-title-row">
+          <h1>ACVI Pasos</h1>
+          <span class="badge-proto">PROTOTIPO</span>
+        </div>
+        <p class="brand-subtitle">
+          Red de beneficios · <a href="https://linktr.ee/somosacvi" target="_blank" rel="noopener">ACVI</a>
+        </p>
+      </div>
+    </div>
+
+    <div class="topbar-actions">
+      <div id="sync-status" class="sync-pill sync-loading" title="Estado de conexión con Google Sheets">
+        <span class="sync-dot"></span>
+        <span id="sync-label">Conectando...</span>
+      </div>
+
+      <div class="wallet-card" aria-label="Tu saldo de pasos">
+        <div class="wallet-numbers">
+          <span id="wallet-pasitos" class="wallet-pasitos">18 pasitos</span>
+          <span id="wallet-pasos" class="wallet-pasos">18.500 pasos</span>
+        </div>
+        <button id="btn-add-steps" class="btn-steps" type="button" title="Simular caminata (+2.000 pasos)">
+          +2.000 pasos
+        </button>
+      </div>
+    </div>
+  </header>
+
+  <section class="controls-bar" aria-label="Filtros y búsqueda">
+    <div class="search-wrap">
+      <span class="search-icon" aria-hidden="true">🔍</span>
+      <input
+        id="search-input"
+        type="search"
+        placeholder="Buscar local, barrio o beneficio..."
+        autocomplete="off"
+      />
+    </div>
+
+    <div id="category-chips" class="chips-scroll" role="tablist" aria-label="Categorías">
+      <button class="chip active" data-category="all" type="button">Todos</button>
+    </div>
+
+    <div class="controls-right">
+      <select id="sort-select" aria-label="Ordenar locales">
+        <option value="distance">Más cercanos</option>
+        <option value="steps-asc">Menos pasos</option>
+        <option value="name">Nombre (A-Z)</option>
+      </select>
+
+      <button id="btn-locate" class="btn-secondary" type="button" title="Centrar en mi ubicación">
+        📍 Cerca mío
+      </button>
+
+      <button id="btn-refresh" class="btn-icon" type="button" title="Actualizar desde Google Sheets" aria-label="Actualizar locales">
+        🔄
+      </button>
+    </div>
+  </section>
+
+  <main class="main-layout">
+    <aside id="list-panel" class="list-panel" aria-label="Listado de locales">
+      <div class="list-header">
+        <span id="results-count">Cargando locales...</span>
+        <span class="conversion-hint">1.000 pasos = 1 pasito</span>
+      </div>
+      <div id="stores-list" class="stores-list"></div>
+    </aside>
+
+    <section id="map-panel" class="map-panel" aria-label="Mapa de locales adheridos">
+      <div id="map"></div>
+    </section>
+  </main>
+
+  <!-- Selector móvil Mapa / Lista -->
+  <nav class="mobile-view-switch" aria-label="Cambiar vista">
+    <button id="mob-btn-map" class="mob-btn active" type="button">🗺️ Mapa</button>
+    <button id="mob-btn-list" class="mob-btn" type="button">📋 Lista</button>
+  </nav>
+
+  <!-- Modal de detalle y canje -->
+  <div id="store-modal" class="modal-backdrop hidden" role="dialog" aria-modal="true" aria-labelledby="modal-title">
+    <div class="modal-card">
+      <button id="modal-close" class="modal-close" type="button" aria-label="Cerrar">✕</button>
+      <div id="modal-body"></div>
+    </div>
+  </div>
+
+  <!-- Leaflet JS -->
+  <script
+    src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"
+    integrity="sha256-20nQCchB9co0qIjJZRGuk2/Z9VM+kNiyxNV1lvTlZBo="
+    crossorigin=""
+  ></script>
+  <script src="config.js"></script>
+  <script src="app.js"></script>
+</body>
+</html>
