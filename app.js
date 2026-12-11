@@ -48,11 +48,14 @@
       DEFAULT_CENTER.zoom
     );
 
-    // OpenStreetMap estándar: no requiere API key ni registro
-    L.tileLayer("https://tile.openstreetmap.org/{z}/{x}/{y}.png", {
-      attribution: '&copy; <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a>',
-      maxZoom: 19,
-    }).addTo(map);
+    // Esri World Street Map: no requiere API key y funciona abriendo index.html directo (file://)
+    L.tileLayer(
+      "https://server.arcgisonline.com/ArcGIS/rest/services/World_Street_Map/MapServer/tile/{z}/{y}/{x}",
+      {
+        attribution: "Tiles &copy; Esri",
+        maxZoom: 19,
+      }
+    ).addTo(map);
 
     markersLayer = L.layerGroup().addTo(map);
   }
@@ -102,7 +105,10 @@
       }
 
       if (!stores && CFG.SHEET_ID && CFG.SHEET_ID.trim()) {
-        stores = await fetchFromGoogleSheet(CFG.SHEET_ID.trim(), CFG.SHEET_NAME || "Locales");
+        stores = await fetchFromGoogleSheetJsonp(
+          CFG.SHEET_ID.trim(),
+          CFG.SHEET_NAME || "Locales"
+        );
         setSyncState("live", "Google Sheets en vivo");
       }
 
@@ -123,31 +129,71 @@
     fitMapToStores();
   }
 
-  async function fetchFromGoogleSheet(sheetId, sheetName) {
-    const url = `https://docs.google.com/spreadsheets/d/${sheetId}/gviz/tq?tqx=out:json&headers=1&sheet=${encodeURIComponent(sheetName)}`;
-    const res = await fetch(url);
-    if (!res.ok) throw new Error("Error HTTP al consultar Google Sheets");
-    const text = await res.text();
+  /**
+   * Carga la planilla de Google Sheets vía JSONP (funciona incluso abriendo index.html con file:// sin CORS).
+   */
+  function fetchFromGoogleSheetJsonp(sheetId, sheetName) {
+    return new Promise((resolve, reject) => {
+      const cbName = `acviGvizCb_${Date.now()}`;
+      const script = document.createElement("script");
+      let done = false;
 
-    const match = text.match(/google\.visualization\.Query\.setResponse\(([\s\S]*)\);?\s*$/);
-    if (!match) throw new Error("Formato inesperado de Google Sheets");
+      const cleanup = () => {
+        delete window[cbName];
+        if (script.parentNode) script.parentNode.removeChild(script);
+      };
 
-    const payload = JSON.parse(match[1]);
-    const cols = (payload.table.cols || []).map((c) => String(c.label || c.id || "").trim().toLowerCase());
-    const rows = payload.table.rows || [];
+      const timer = setTimeout(() => {
+        if (done) return;
+        done = true;
+        cleanup();
+        reject(new Error("Timeout al consultar Google Sheets"));
+      }, 8000);
 
-    const rawObjects = rows
-      .map((r) => {
-        const obj = {};
-        (r.c || []).forEach((cell, idx) => {
-          const key = cols[idx] || `col_${idx}`;
-          obj[key] = cell && cell.v !== null && cell.v !== undefined ? cell.v : "";
-        });
-        return obj;
-      })
-      .filter((item) => item.nombre && isStoreActive(item.activo));
+      window[cbName] = (payload) => {
+        if (done) return;
+        done = true;
+        clearTimeout(timer);
+        cleanup();
 
-    return normalizeStores(rawObjects);
+        try {
+          if (!payload || payload.status === "error") {
+            reject(new Error("Google Sheets devolvió error"));
+            return;
+          }
+          const cols = (payload.table.cols || []).map((c) =>
+            String(c.label || c.id || "").trim().toLowerCase()
+          );
+          const rows = payload.table.rows || [];
+
+          const rawObjects = rows
+            .map((r) => {
+              const obj = {};
+              (r.c || []).forEach((cell, idx) => {
+                const key = cols[idx] || `col_${idx}`;
+                obj[key] = cell && cell.v !== null && cell.v !== undefined ? cell.v : "";
+              });
+              return obj;
+            })
+            .filter((item) => item.nombre && isStoreActive(item.activo));
+
+          resolve(normalizeStores(rawObjects));
+        } catch (e) {
+          reject(e);
+        }
+      };
+
+      script.onerror = () => {
+        if (done) return;
+        done = true;
+        clearTimeout(timer);
+        cleanup();
+        reject(new Error("No se pudo cargar el script de Google Sheets"));
+      };
+
+      script.src = `https://docs.google.com/spreadsheets/d/${sheetId}/gviz/tq?tqx=out:json;responseHandler:${cbName}&headers=1&sheet=${encodeURIComponent(sheetName)}`;
+      document.head.appendChild(script);
+    });
   }
 
   function isStoreActive(val) {
